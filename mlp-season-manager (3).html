@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>MLP Season Manager 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0b0e13;--bg2:#12161e;--bg3:#1a1f2b;--bg4:#222840;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.14);
+  --text:#f0f2f7;--text2:#8a94a8;--text3:#4a5468;
+  --gold:#f5c842;--gold2:#c8960a;
+  --green:#2ecc71;--green-bg:rgba(46,204,113,0.12);
+  --red:#e74c3c;--red-bg:rgba(231,76,60,0.12);
+  --blue:#3498db;--blue-bg:rgba(52,152,219,0.1);
+  --amber:#f39c12;
+  --r:8px;--r-lg:14px;
+  --fd:'Barlow Condensed',system-ui,sans-serif;
+  --fb:'Inter',system-ui,sans-serif;
+}
+html{font-size:15px}
+body{font-family:var(--fb);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+button,input,select{font-family:var(--fb);cursor:pointer}
+img{display:block}
+
+/* SCREENS */
+.screen{display:none;min-height:100vh;padding-bottom:60px}
+.screen.active{display:block}
+
+/* TOPBAR */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(11,14,19,0.96);backdrop-filter:blur(10px);
+  border-bottom:.5px solid var(--border);
+  padding:0 16px;height:52px;
+  display:none;align-items:center;justify-content:space-between;
+}
+.topbar.show{display:flex}
+.topbar-logo{font-family:var(--fd);font-size:20px;font-weight:800;letter-spacing:.5px;color:var(--gold)}
+.topbar-nav{display:flex;gap:4px}
+.nav-btn{padding:6px 12px;border-radius:6px;border:none;background:transparent;color:var(--text2);font-size:13px;font-weight:500;transition:all .15s}
+.nav-btn:hover,.nav-btn.active{background:var(--bg3);color:var(--text)}
+.topbar-info{font-size:11px;color:var(--text3);text-align:right;line-height:1.5}
+
+/* PAGE */
+.page{max-width:660px;margin:0 auto;padding:20px 16px}
+
+/* EYEBROW */
+.eyebrow{font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;font-weight:600}
+.big-title{font-family:var(--fd);font-size:28px;font-weight:700;margin-bottom:4px}
+.lead{font-size:13px;color:var(--text2);margin-bottom:20px}
+
+/* CARDS */
+.card{background:var(--bg2);border:.5px solid var(--border);border-radius:var(--r-lg);padding:16px;margin-bottom:10px}
+
+/* TITLE SCREEN */
+#screen-title{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;padding:40px 20px;text-align:center;
+  background:radial-gradient(ellipse at 50% 25%,rgba(13,122,72,.2) 0%,transparent 65%)}
+.court-art{width:180px;height:110px;border:2.5px solid rgba(13,122,72,.7);border-radius:4px;position:relative;margin-bottom:28px}
+.court-art::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(13,122,72,.5);transform:translateX(-50%)}
+.court-net{position:absolute;top:50%;left:0;right:0;height:2px;background:var(--gold);transform:translateY(-50%)}
+.hero-title{font-family:var(--fd);font-size:50px;font-weight:800;letter-spacing:.5px;line-height:1;margin-bottom:8px}
+.hero-title span{color:var(--gold)}
+.hero-sub{font-size:14px;color:var(--text2);margin-bottom:36px;max-width:360px;line-height:1.6}
+.btn-primary{padding:13px 34px;border-radius:var(--r);border:none;background:var(--gold);color:#0b0e13;font-size:15px;font-weight:700;transition:all .2s}
+.btn-primary:hover{background:var(--gold2);transform:translateY(-1px)}
+.btn-secondary{padding:11px 26px;border-radius:var(--r);border:.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:13px;font-weight:500;transition:all .15s}
+.btn-secondary:hover{background:var(--bg3)}
+
+/* DRAFT */
+.draft-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.filter-btn{padding:5px 12px;border-radius:20px;border:.5px solid var(--border2);background:var(--bg3);color:var(--text2);font-size:12px;font-weight:500;transition:all .15s}
+.filter-btn.on,.filter-btn:hover{background:var(--gold);color:#0b0e13;border-color:var(--gold)}
+.pc{background:var(--bg3);border:.5px solid var(--border);border-radius:var(--r);padding:10px;display:flex;align-items:center;gap:9px;cursor:pointer;transition:all .15s;position:relative}
+.pc:hover{border-color:var(--border2);background:var(--bg4)}
+.pc.sel{border-color:var(--gold);background:rgba(245,200,66,.07)}
+.pc.dis{opacity:.4;cursor:not-allowed}
+.pc-name{font-size:13px;font-weight:600;line-height:1.3}
+.pc-meta{font-size:11px;color:var(--text2);margin-top:2px}
+.pc-dupr{position:absolute;top:6px;right:8px;font-size:10px;font-weight:700;color:var(--gold);background:rgba(245,200,66,.12);padding:2px 6px;border-radius:20px}
+.pc-chk{position:absolute;top:6px;right:8px;background:var(--gold);color:#0b0e13;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px}
+.roster-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.r-slot{width:58px;height:58px;border-radius:50%;border:2px dashed var(--border2);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text3);text-align:center;line-height:1.2;position:relative}
+.r-slot.filled{border-style:solid;border-color:var(--gold)}
+.r-slot img{width:58px;height:58px;border-radius:50%;object-fit:cover}
+.r-rm{position:absolute;top:-3px;right:-3px;width:18px;height:18px;border-radius:50%;background:var(--red);color:#fff;border:none;font-size:11px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.gender-ok{font-size:12px;margin-top:4px}
+.gender-ok .ok{color:var(--green);font-weight:600}
+.gender-ok .bad{color:var(--red);font-weight:600}
+
+/* MATCH HEADER */
+.match-hdr{background:var(--bg2);border:.5px solid var(--border);border-radius:var(--r-lg);padding:16px;margin-bottom:12px;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.t-side{display:flex;flex-direction:column;align-items:center;gap:5px}
+.t-logo{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:16px;font-weight:800;border:2px solid var(--border2)}
+.t-name{font-family:var(--fd);font-size:13px;font-weight:700;text-align:center;line-height:1.2}
+.vs-box{text-align:center}
+.vs-t{font-family:var(--fd);font-size:28px;font-weight:800;color:var(--text3)}
+.score-live{font-family:var(--fd);font-size:40px;font-weight:800;color:var(--gold);letter-spacing:2px}
+.ev-lbl{font-size:10px;color:var(--text3);margin-top:3px}
+
+/* LINEUP */
+.lu-slot{background:var(--bg3);border:.5px solid var(--border);border-radius:var(--r);padding:10px 12px;margin-bottom:7px}
+.lu-label{font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:7px}
+.pair-row{display:flex;gap:7px}
+.pair-sel{flex:1;padding:8px 10px;border-radius:6px;border:.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:13px}
+.pair-sel option{background:var(--bg2)}
+
+/* GAME ROWS */
+.g-row{background:var(--bg3);border:.5px solid var(--border);border-radius:var(--r);padding:10px 13px;margin-bottom:5px;display:grid;grid-template-columns:1fr auto 1fr auto;gap:9px;align-items:center}
+.g-row.playing{border-color:var(--amber);animation:pulse .7s ease-in-out infinite alternate}
+.g-row.won{border-color:var(--green);background:var(--green-bg)}
+.g-row.lost{border-color:var(--red);background:var(--red-bg)}
+@keyframes pulse{from{opacity:.8}to{opacity:1}}
+.g-fmt{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em}
+.g-players{font-size:12px;font-weight:500;line-height:1.4}
+.g-score{font-family:var(--fd);font-size:18px;font-weight:700;text-align:center;min-width:44px}
+.badge-w{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:var(--green-bg);color:var(--green)}
+.badge-l{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:var(--red-bg);color:var(--red)}
+
+/* DREAMBREAKER */
+.db-box{background:linear-gradient(135deg,rgba(245,200,66,.08),rgba(11,14,19,0));border:1px solid rgba(245,200,66,.3);border-radius:var(--r-lg);padding:14px;margin-top:10px}
+.db-title{font-family:var(--fd);font-size:20px;font-weight:800;color:var(--gold);margin-bottom:3px}
+.db-sub{font-size:12px;color:var(--text2);margin-bottom:10px}
+.db-row{display:flex;align-items:center;gap:9px;background:var(--bg3);border-radius:6px;padding:7px 9px;margin-bottom:5px;cursor:grab}
+.db-num{font-family:var(--fd);font-size:18px;font-weight:700;color:var(--text3);width:22px}
+
+/* STANDINGS */
+.std-tbl{width:100%;border-collapse:collapse}
+.std-tbl th{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;padding:6px 8px;border-bottom:.5px solid var(--border);text-align:center;font-weight:600}
+.std-tbl th:first-child,.std-tbl td:first-child{text-align:left}
+.std-tbl td{padding:9px 8px;border-bottom:.5px solid var(--border);font-size:13px;text-align:center}
+.std-tbl tr:last-child td{border-bottom:none}
+.std-tbl tr.me td{background:rgba(245,200,66,.05)}
+.std-tbl tr.me td:first-child{border-left:2px solid var(--gold)}
+.rk{font-family:var(--fd);font-size:15px;font-weight:700;color:var(--text3)}
+.rk.top{color:var(--gold)}
+.t-dot-cell{display:flex;align-items:center;gap:7px}
+.tdot{width:9px;height:9px;border-radius:50%}
+
+/* ROSTER STATS */
+.stat-g{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}
+.sbox{background:var(--bg3);border-radius:var(--r);padding:10px;text-align:center}
+.sbox .sv{font-family:var(--fd);font-size:24px;font-weight:700;display:block}
+.sbox .sl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-top:2px}
+.ps-row{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1fr;gap:4px;padding:8px 3px;border-bottom:.5px solid var(--border);align-items:center;font-size:12px}
+.ps-row:last-child{border-bottom:none}
+.ps-hdr{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+
+/* TABS */
+.tabs{display:flex;gap:4px;background:var(--bg2);border-radius:var(--r);padding:4px;margin-bottom:14px;border:.5px solid var(--border)}
+.tab{flex:1;padding:7px 4px;border-radius:6px;border:none;background:transparent;color:var(--text2);font-size:13px;font-weight:500;transition:all .15s}
+.tab.active{background:var(--bg3);color:var(--text)}
+
+/* LOG */
+.log-item{display:flex;gap:11px;padding:11px 0;border-bottom:.5px solid var(--border);align-items:flex-start}
+.log-icon{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px}
+.log-text{font-size:13px;line-height:1.55;color:var(--text2)}
+.log-text strong{color:var(--text)}
+.log-time{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* NARRATIVE */
+.narrative{background:var(--bg2);border-left:3px solid var(--gold);border-radius:0 var(--r) var(--r) 0;padding:12px 14px;margin-bottom:12px;font-size:13px;color:var(--text2);line-height:1.65;font-style:italic}
+.narrative strong{color:var(--text);font-style:normal}
+
+/* HUB MINI ROSTER */
+.mini-row{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:.5px solid var(--border)}
+.mini-row:last-child{border-bottom:none}
+
+/* PROGRESS */
+.pbar{height:3px;background:var(--bg3);border-radius:3px;overflow:hidden;margin:7px 0 14px}
+.pfill{height:100%;background:var(--gold);border-radius:3px;transition:width .4s ease}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--text);color:var(--bg);padding:10px 20px;border-radius:40px;font-size:13px;font-weight:600;transition:transform .3s;z-index:999;white-space:nowrap;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* END */
+.end-hero{text-align:center;padding:32px 20px;background:radial-gradient(ellipse at 50% 0%,rgba(245,200,66,.15),transparent 70%)}
+.end-trophy{font-size:60px;margin-bottom:14px}
+.end-title{font-family:var(--fd);font-size:40px;font-weight:800;margin-bottom:7px}
+.end-sub{font-size:14px;color:var(--text2);margin-bottom:24px}
+
+@media(max-width:420px){
+  .draft-grid{grid-template-columns:1fr}
+  .stat-g{grid-template-columns:1fr 1fr}
+  .hero-title{font-size:38px}
+  .pair-row{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar" id="topbar">
+  <div class="topbar-logo">MLP 2026</div>
+  <div class="topbar-nav">
+    <button class="nav-btn" onclick="nav('hub')">Hub</button>
+    <button class="nav-btn" onclick="nav('standings')">Standings</button>
+    <button class="nav-btn" onclick="nav('roster')">Roster</button>
+    <button class="nav-btn" onclick="nav('log')">Log</button>
+  </div>
+  <div class="topbar-info" id="topbar-info">Event 1/9</div>
+</div>
+<span id="team-name-display" style="display:none">My Team</span>
+
+<!-- TITLE -->
+<div id="screen-title" class="screen active">
+  <div class="court-art"><div class="court-net"></div></div>
+  <div class="hero-title">MLP SEASON<br><span>MANAGER</span></div>
+  <p class="hero-sub">Draft your 6-player roster, set your lineup for every match, and lead your franchise through the full 2026 Major League Pickleball season.</p>
+  <div style="width:100%;max-width:320px;margin-bottom:20px">
+    <div style="font-size:12px;color:var(--text2);margin-bottom:7px;text-align:left">Your team name</div>
+    <input id="team-name-input" type="text" maxlength="28" placeholder="e.g. São Paulo Paddles"
+      style="width:100%;height:44px;border-radius:var(--r);border:.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:15px;padding:0 14px;outline:none;text-align:center;letter-spacing:.3px"
+      oninput="document.getElementById('team-name-display').textContent=this.value||'My Team'"
+    />
+  </div>
+  <button class="btn-primary" onclick="startWithName()" style="margin-bottom:12px">Start Season →</button>
+  <div id="continue-wrap" style="display:none;margin-top:8px">
+    <button class="btn-secondary" onclick="loadGame()">Continue saved season</button>
+  </div>
+</div>
+
+<!-- DRAFT -->
+<div id="screen-draft" class="screen">
+<div class="page">
+  <div class="eyebrow">2026 MLP Draft</div>
+  <div class="big-title" id="draft-round-title">Round 1 of 6</div>
+  <div class="lead" id="draft-lead">Pick 1 player from the pool — 2 women and 2 men available this round.</div>
+
+  <div style="margin-bottom:14px">
+    <div style="font-size:12px;color:var(--text2);margin-bottom:7px">Your roster (<span id="slot-count">0</span>/6)</div>
+    <div class="roster-row" id="roster-display"></div>
+  </div>
+  <div class="pbar"><div class="pfill" id="draft-prog" style="width:0%"></div></div>
+
+  <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;font-weight:600;margin-bottom:8px" id="draft-pool-label">Available this round</div>
+  <div class="draft-grid" id="draft-grid"></div>
+</div>
+</div>
+
+<!-- HUB -->
+<div id="screen-hub" class="screen">
+<div class="page">
+  <div id="hub-narrative" class="narrative" style="display:none"></div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+      <div>
+        <div class="eyebrow" id="hub-ev-label">Event 1 of 9</div>
+        <div class="big-title" id="hub-ev-name" style="font-size:22px">Dallas</div>
+        <div style="font-size:13px;color:var(--text2)" id="hub-ev-dates">May 22–25</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:10px;color:var(--text3);margin-bottom:3px">Record</div>
+        <div style="font-family:var(--fd);font-size:22px;font-weight:700" id="hub-record">0–0</div>
+        <div style="font-size:12px;color:var(--text2)" id="hub-pts">0 pts</div>
+      </div>
+    </div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:14px" id="hub-next-txt"></div>
+    <button class="btn-primary" id="hub-play-btn" onclick="goToMatch()" style="width:100%">Play Next Match →</button>
+  </div>
+  <div class="card">
+    <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;font-weight:600;margin-bottom:8px">Your team</div>
+    <div id="hub-mini-roster"></div>
+  </div>
+</div>
+</div>
+
+<!-- MATCH -->
+<div id="screen-match" class="screen">
+<div class="page">
+  <div class="match-hdr">
+    <div class="t-side">
+      <div class="t-logo" id="m-my-logo" style="background:var(--gold);color:#0b0e13">MY</div>
+      <div class="t-name" id="m-my-name">My Team</div>
+    </div>
+    <div class="vs-box">
+      <div class="vs-t">VS</div>
+      <div class="score-live" id="m-score">0–0</div>
+      <div class="ev-lbl" id="m-ev-lbl"></div>
+    </div>
+    <div class="t-side">
+      <div class="t-logo" id="m-opp-logo">OPP</div>
+      <div class="t-name" id="m-opp-name">Opponent</div>
+    </div>
+  </div>
+
+  <div id="phase-lineup">
+    <div style="font-size:13px;color:var(--text2);margin-bottom:11px">Choose your pairs for each format, then set the DreamBreaker order in case the match goes to a tiebreaker.</div>
+    <div id="lineup-builder"></div>
+    <div class="db-box">
+      <div class="db-title">⚡ DreamBreaker Order</div>
+      <div class="db-sub">If the match ties 2–2, a 4-player DreamBreaker decides it. The 4 players used are your two Mixed Doubles pairs. Drag to set their serving order.</div>
+      <div id="db-order"></div>
+    </div>
+    <button class="btn-primary" style="width:100%;margin-top:13px" onclick="startSim()">Confirm Lineup &amp; Play →</button>
+  </div>
+
+  <div id="phase-sim" style="display:none">
+    <div id="game-rows"></div>
+    <div id="sim-narr" class="narrative" style="display:none;margin-top:11px"></div>
+    <div id="match-result" style="display:none;margin-top:13px;text-align:center">
+      <div style="font-family:var(--fd);font-size:30px;font-weight:800;margin-bottom:6px" id="mr-title"></div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:14px" id="mr-sub"></div>
+      <button class="btn-primary" onclick="afterMatch()">Continue →</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- STANDINGS -->
+<div id="screen-standings" class="screen">
+<div class="page">
+  <div class="eyebrow">2026 MLP Season</div>
+  <div class="big-title">Standings</div>
+  <div class="card" style="overflow-x:auto">
+    <table class="std-tbl" id="std-tbl"></table>
+  </div>
+</div>
+</div>
+
+<!-- ROSTER -->
+<div id="screen-roster" class="screen">
+<div class="page">
+  <div class="eyebrow">Your Franchise</div>
+  <div class="big-title" id="roster-title">Roster &amp; Stats</div>
+  <div class="stat-g" id="team-stats"></div>
+  <div class="tabs">
+    <button class="tab active" onclick="rtab('players',this)">Players</button>
+    <button class="tab" onclick="rtab('history',this)">Match History</button>
+  </div>
+  <div id="rt-players">
+    <div class="ps-row ps-hdr">
+      <div>Player</div><div>Win%</div><div>WD</div><div>MD</div><div>DB</div>
+    </div>
+    <div id="ps-list"></div>
+  </div>
+  <div id="rt-history" style="display:none">
+    <div id="mh-list"></div>
+  </div>
+</div>
+</div>
+
+<!-- LOG -->
+<div id="screen-log" class="screen">
+<div class="page">
+  <div class="eyebrow">Season Diary</div>
+  <div class="big-title">Event Log</div>
+  <div id="log-list"></div>
+</div>
+</div>
+
+<!-- END -->
+<div id="screen-end" class="screen">
+<div class="page">
+  <div class="end-hero">
+    <div class="end-trophy" id="end-trophy">🏆</div>
+    <div class="end-title" id="end-title">SEASON OVER</div>
+    <div class="end-sub" id="end-sub"></div>
+  </div>
+  <div class="card" id="end-card"></div>
+
+  <!-- Share card preview -->
+  <div class="card" style="margin-top:10px">
+    <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;font-weight:600;margin-bottom:10px">Share your squad</div>
+    <div id="share-card-preview" style="background:var(--bg3);border-radius:var(--r);padding:14px;margin-bottom:12px"></div>
+    <button class="btn-primary" style="width:100%" onclick="downloadShareCard()">📸 Save squad image</button>
+    <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="copyShareText()">📋 Copy result text</button>
+  </div>
+
+  <div style="text-align:center;margin-top:16px">
+    <button class="btn-primary" onclick="resetGame()">Play Again</button>
+  </div>
+</div>
+</div>
+
+<!-- Hidden canvas for image generation -->
+<canvas id="share-canvas" style="display:none"></canvas>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ─────────────────────────────────────────────
+   PLAYER DATABASE
+───────────────────────────────────────────── */
+const BASE='https://majorleaguepickleball.co/wp-content/uploads/';
+const PH='person-placeholder-150x150.png';
+
+// women_d / men_d / mixed / singles = skill ratings 0-100
+// Photo slugs verified from majorleaguepickleball.co & thedinksheet.com
+// g:'M' or g:'F' double-checked against MLP official roster
+const ALL=[
+  // ── MEN ──────────────────────────────────────
+  {id:'bjohns',    name:'Ben Johns',           team:'LA Mad Drops',         g:'M',nat:'USA',dupr:7.39,photo:'Ben_Johns_1-removebg-preview-150x150.png',   women_d:0,men_d:99,mixed:97,singles:96,fact:'Widely regarded as the GOAT — dominant for 4+ years'},
+  {id:'adaescu',   name:'Andrei Daescu',        team:'Columbus Sliders',     g:'M',nat:'ROU',dupr:7.05,photo:'Andrei-Daescu-150x150.png',                  women_d:0,men_d:96,mixed:90,singles:91,fact:'Romanian who led Columbus to the 2025 MLP title'},
+  {id:'calshon',   name:'Christian Alshon',     team:'Brooklyn',             g:'M',nat:'USA',dupr:7.13,photo:'ranchers_alshon-150x150.png',                women_d:0,men_d:94,mixed:88,singles:88,fact:'One of the hardest hitters in all of MLP 2026'},
+  {id:'jwjohnson', name:'JW Johnson',           team:'Dallas Flash',         g:'M',nat:'USA',dupr:7.12,photo:'dallas_jw-150x150.png',                      women_d:0,men_d:95,mixed:92,singles:93,fact:'Brother of Jorja & Hunter — all three are MLP pros'},
+  {id:'fstaksrud', name:'Federico Staksrud',    team:'Orlando Squeeze',      g:'M',nat:'ARG',dupr:7.00,photo:'orlando_stakskrud-150x150.png',              women_d:0,men_d:93,mixed:87,singles:89,fact:'Argentine powerhouse with a devastating forehand'},
+  {id:'dfrazier',  name:'Dylan Frazier',        team:'Texas Ranchers',       g:'M',nat:'USA',dupr:7.16,photo:'frazier_dylan-150x150.png',                  women_d:0,men_d:96,mixed:90,singles:90,fact:'Fastest mover on the entire MLP circuit'},
+  {id:'hpatriquin',name:'Hayden Patriquin',     team:'St. Louis Shock',      g:'M',nat:'CAN',dupr:6.95,photo:'shock_hayden-150x150.png',                   women_d:0,men_d:92,mixed:90,singles:88,fact:'Left-handed Canadian — deadly serve advantage'},
+  {id:'gtardio',   name:'Gabriel Tardio',       team:'St. Louis Shock',      g:'M',nat:'ARG',dupr:6.88,photo:'shock_tardio-150x150.png',                   women_d:0,men_d:91,mixed:89,singles:87,fact:'Argentine — explosive net speed and reflexes'},
+  {id:'rnewman',   name:'Riley Newman',         team:'Brooklyn',             g:'M',nat:'USA',dupr:6.83,photo:'columbus_newman-150x150.png',                 women_d:0,men_d:90,mixed:86,singles:85,fact:'Creative shot-maker and beloved fan favorite'},
+  {id:'jwills',    name:'Will Howells',         team:'New Jersey 5s',        g:'M',nat:'GBR',dupr:6.64,photo:'nj_howells-150x150.png',                     women_d:0,men_d:87,mixed:84,singles:82,fact:'British steadiness alongside Anna Leigh Waters'},
+  {id:'cgarnett',  name:'Connor Garnett',       team:'Utah Black Diamonds',  g:'M',nat:'USA',dupr:6.74,photo:'columbus_connor_garnett-150x150.png',         women_d:0,men_d:87,mixed:83,singles:82,fact:"Utah's cornerstone player in 2026"},
+  {id:'jmvich',    name:'Jaume Martinez Vich',  team:'Atlanta Bouncers',     g:'M',nat:'ESP',dupr:6.70,photo:'Jaume-150x150.jpg',                          women_d:0,men_d:88,mixed:84,singles:83,fact:"Spain's finest pickleball export"},
+  {id:'tymcguffin',name:'Tyson McGuffin',       team:'Palm Beach Royals',    g:'M',nat:'USA',dupr:6.70,photo:'orlando_mcguffin.png',                                           women_d:0,men_d:87,mixed:84,singles:85,fact:"'The Sauce' — pickleball's biggest crowd magnet"},
+  {id:'jdevilliers',name:'Jay Devilliers',      team:'Atlanta Bouncers',     g:'M',nat:'FRA',dupr:6.67,photo:'jay-150x150.jpg',                            women_d:0,men_d:87,mixed:83,singles:82,fact:'French pro anchoring the Atlanta Bouncers'},
+  {id:'hjohnson',  name:'Hunter Johnson',       team:'Chicago Slice',        g:'M',nat:'USA',dupr:6.62,photo:'la_johnson-150x150.png',                     women_d:0,men_d:86,mixed:83,singles:82,fact:'Third Johnson sibling in MLP alongside JW and Jorja'},
+  {id:'augge',     name:'Augustus Ge',          team:'Dallas Flash',         g:'M',nat:'USA',dupr:6.60,photo:'dallas_augie-150x150.png',                   women_d:0,men_d:87,mixed:84,singles:84,fact:"Nicknamed 'Augie' — rising cornerstone for Dallas"},
+  {id:'nkhlif',    name:'Noe Khlif',            team:'New Jersey 5s',        g:'M',nat:'FRA',dupr:6.49,photo:'Noe-headshot-150x150.jpg',                   women_d:0,men_d:85,mixed:83,singles:82,fact:'French flair — quickly became an NJ fan favorite'},
+  {id:'dbar',      name:'Dekel Bar',            team:'Palm Beach Royals',    g:'M',nat:'ISR',dupr:6.50,photo:'Dekel-Bar.png',                                           women_d:0,men_d:85,mixed:82,singles:81,fact:'Israeli pro bringing international diversity to MLP'},
+  {id:'znavratil', name:'Zane Navratil',        team:'Chicago Slice',        g:'M',nat:'USA',dupr:6.54,photo:'nj_navratil-150x150.png',                    women_d:0,men_d:84,mixed:81,singles:82,fact:'Famous for his unconventional two-handed backhand'},
+  {id:'mfreeman',  name:'Maxwell Freeman',      team:'LA Mad Drops',         g:'M',nat:'USA',dupr:6.31,photo:'Max-Freeman.png',                                           women_d:0,men_d:83,mixed:81,singles:80,fact:'Arrived at LA Mad Drops via trade for Hunter Johnson'},
+  {id:'eoncins',   name:'Eric Oncins',          team:'Texas Ranchers',       g:'M',nat:'BRA',dupr:6.40,photo:'miami_oncins-150x150.png',                   women_d:0,men_d:84,mixed:81,singles:80,fact:'Brazilian veteran; one of few South American MLP pros'},
+  {id:'rbellamy',  name:'Roscoe Bellamy',       team:'Las Vegas Night Owls', g:'M',nat:'USA',dupr:6.11,photo:'miami_bellamy-150x150.png',                  women_d:0,men_d:82,mixed:79,singles:78,fact:'Fiery competitor newly anchoring the Las Vegas Night Owls'},
+  {id:'ptellez',   name:'Pablo Tellez',         team:'Bay Area Breakers',    g:'M',nat:'USA',dupr:6.62,photo:'ranchers_tellez-1-150x150.png',              women_d:0,men_d:86,mixed:83,singles:82,fact:'Powerful hitter leading the Bay Area Breakers'},
+  {id:'bhovenier', name:'Blaine Hovenier',      team:'Las Vegas Night Owls', g:'M',nat:'USA',dupr:5.99,photo:'Blaine-150x150.jpg',                         women_d:0,men_d:81,mixed:79,singles:78,fact:'Energetic LV Night Owls presence with big upside'},
+  {id:'lsleeth',   name:'Layne Sleeth',         team:'Texas Ranchers',       g:'M',nat:'USA',dupr:5.36,photo:'brooklyn_sleeth-150x150.png',                women_d:0,men_d:74,mixed:72,singles:70,fact:'Coming back strong after hip surgery for Texas'},
+  {id:'trettenmaier',name:'Travis Rettenmaier', team:'Florida Smash',        g:'M',nat:'USA',dupr:6.63,photo:'florida_RETTENMAIER-150x150.png',            women_d:0,men_d:86,mixed:83,singles:82,fact:'Florida Smash veteran and steady men\'s anchor'},
+  {id:'jsock',     name:'Jack Sock',            team:'Phoenix Flames',       g:'M',nat:'USA',dupr:5.80,photo:'Jack-Sock.png',                                           women_d:0,men_d:82,mixed:80,singles:80,fact:'Former ATP Top 10 Davis Cup champion; left-handed'},
+  {id:'mrane',     name:'Milan Rane',           team:'Orlando Squeeze',      g:'M',nat:'USA',dupr:5.77,photo:'miami_rane-150x150.png',                     women_d:0,men_d:80,mixed:79,singles:78,fact:'Versatile contributor across all four MLP formats'},
+  // ── WOMEN ────────────────────────────────────
+  {id:'alwaters',  name:'Anna Leigh Waters',    team:'New Jersey 5s',        g:'F',nat:'USA',dupr:6.69,photo:'nj_waters-150x150.png',                      women_d:98,men_d:0,mixed:96,singles:95,fact:'Won 3 PPA Triple Crowns before turning 18'},
+  {id:'jjohnson',  name:'Jorja Johnson',        team:'New Jersey 5s',        g:'F',nat:'USA',dupr:6.30,photo:'dallas_jorja-150x150.png',                   women_d:89,men_d:0,mixed:88,singles:86,fact:'Left Dallas as No. 2 overall pick; sister of JW & Hunter'},
+  {id:'abright',   name:'Anna Bright',          team:'St. Louis Shock',      g:'F',nat:'USA',dupr:6.40,photo:'shock_anna_bright.png',                                           women_d:91,men_d:0,mixed:89,singles:88,fact:'First million-dollar MLP draft pick in history'},
+  {id:'cparenteau',name:'Catherine Parenteau',  team:'LA Mad Drops',         g:'F',nat:'CAN',dupr:6.20,photo:'la_parenteau-150x150.png',                   women_d:88,men_d:0,mixed:85,singles:82,fact:'Former longtime doubles partner of Anna Leigh Waters'},
+  {id:'tyblack',   name:'Hurricane Tyra Black', team:'Dallas Flash',         g:'F',nat:'USA',dupr:6.12,photo:'dallas_tyra_black-150x150.png',              women_d:86,men_d:0,mixed:84,singles:83,fact:"Goes by 'Hurricane' — ferocious baseline power"},
+  {id:'rrohrabacher',name:'Rachel Rohrabacher', team:'Brooklyn',             g:'F',nat:'USA',dupr:6.14,photo:'Rachel-R-150x150.png',                       women_d:86,men_d:0,mixed:82,singles:79,fact:"Anchor of Brooklyn's women's doubles in 2026"},
+  {id:'jcastillo', name:'Judit Castillo',       team:'St. Louis Shock',      g:'F',nat:'ESP',dupr:6.20,photo:'Judit-1.png',                                           women_d:86,men_d:0,mixed:83,singles:81,fact:'Spanish pro; versatile piece for the St. Louis Shock'},
+  {id:'mdizon',    name:'Meghan Dizon',         team:'Phoenix Flames',       g:'F',nat:'USA',dupr:6.10,photo:'columbus_dhizon.png',                                           women_d:85,men_d:0,mixed:83,singles:81,fact:"One of MLP's top women's doubles players"},
+  {id:'jkawamoto', name:'Jackie Kawamoto',      team:'Brooklyn',             g:'F',nat:'USA',dupr:6.07,photo:'ny_jackie_kawamato-150x150.png',             women_d:84,men_d:0,mixed:81,singles:79,fact:'Sister of Jade Kawamoto — both sisters active in MLP'},
+  {id:'jkawamoto2',name:'Jade Kawamoto',        team:'LA Mad Drops',         g:'F',nat:'USA',dupr:5.99,photo:'la_jade_kawamoto-150x150.png',               women_d:83,men_d:0,mixed:80,singles:78,fact:'Hawaiian speed and reflexes at the net'},
+  {id:'ptodd',     name:'Parris Todd',          team:'Columbus Sliders',     g:'F',nat:'USA',dupr:6.00,photo:'Parris-Todd-1-150x150.png',                  women_d:86,men_d:0,mixed:84,singles:83,fact:'Versatile champion key to Columbus 2025 title run'},
+  {id:'bbuckner',  name:'Brooke Buckner',       team:'Las Vegas Night Owls', g:'F',nat:'USA',dupr:5.85,photo:'columbus_bruckner-150x150.png',              women_d:83,men_d:0,mixed:80,singles:78,fact:'Now anchoring Las Vegas after trade from Dallas'},
+  {id:'kfahey',    name:'Kate Fahey',           team:'St. Louis Shock',      g:'F',nat:'USA',dupr:5.83,photo:'shock_fahey-150x150.png',                    women_d:83,men_d:0,mixed:80,singles:78,fact:'Former tennis player; St. Louis Shock starter'},
+  {id:'tpisnik',   name:'Tina Pisnik',          team:'Palm Beach Royals',    g:'F',nat:'SVN',dupr:6.20,photo:'Tina-Pisnik.png',                                           women_d:86,men_d:0,mixed:83,singles:80,fact:'Slovenian veteran and former WTA professional'},
+  {id:'ssewing',   name:'Sofia Sewing',         team:'Palm Beach Royals',    g:'F',nat:'USA',dupr:6.00,photo:'Sofia-Sewing.png',                                           women_d:83,men_d:0,mixed:80,singles:81,fact:'Strong singles specialist jumping from APP to MLP'},
+  {id:'jirvine',   name:'Jessie Irvine',        team:'Phoenix Flames',       g:'F',nat:'USA',dupr:5.93,photo:'Jessie-Irvine-150x150.png',                  women_d:83,men_d:0,mixed:80,singles:80,fact:'Former D1 tennis — Phoenix women\'s singles anchor'},
+  {id:'lschneemann',name:'Lacy Schneemann',     team:'Orlando Squeeze',      g:'F',nat:'USA',dupr:5.94,photo:'lacy-150x150.png',                           women_d:83,men_d:0,mixed:80,singles:78,fact:'Rising star making her mark with Orlando Squeeze'},
+  {id:'kchristian',name:'Kaitlyn Christian',    team:'Atlanta Bouncers',     g:'F',nat:'USA',dupr:5.65,photo:'Kaitlyn-Christiansen-150x150.jpg',           women_d:82,men_d:0,mixed:79,singles:78,fact:'Wimbledon doubles pro who switched to pickleball'},
+  {id:'ajones',    name:'Allyce Jones',         team:'Utah Black Diamonds',  g:'F',nat:'USA',dupr:5.83,photo:'Allyce-Jones-150x150.png',                   women_d:82,men_d:0,mixed:79,singles:77,fact:"Steady performer anchoring Utah's women's lineup"},
+  {id:'gbouchard', name:'Genie Bouchard',       team:'Phoenix Flames',       g:'F',nat:'CAN',dupr:5.50,photo:'Genie-Bouchard.png',                                           women_d:78,men_d:0,mixed:76,singles:79,fact:'Former WTA Top 5 — huge serve, still adapting'},
+  {id:'mhumberg',  name:'Mariana Humberg',      team:'New Jersey 5s',        g:'F',nat:'BRA',dupr:5.85,photo:'Mariana-Humberg.png',                                           women_d:82,men_d:0,mixed:79,singles:77,fact:'Brazilian pro and key NJ 5s depth player'},
+  {id:'dtownsend', name:'Danni-Elle Townsend',  team:'Columbus Sliders',     g:'F',nat:'AUS',dupr:5.90,photo:'Danni-Elle-Townsend.png',                                           women_d:83,men_d:0,mixed:80,singles:78,fact:"Australian import filling Lea Jansen's Columbus role"},
+  {id:'atruong',   name:'Alix Truong',          team:'Columbus Sliders',     g:'F',nat:'USA',dupr:5.95,photo:'Alix-Truong.png',                                           women_d:83,men_d:0,mixed:80,singles:78,fact:'Post-draft pickup and potential Columbus starter'},
+  {id:'etuionetoa',name:'Etta Tuionetoa',       team:'Utah Black Diamonds',  g:'F',nat:'USA',dupr:5.90,photo:'Etta-Tuionetoa.png',                                           women_d:82,men_d:0,mixed:80,singles:78,fact:'Polynesian-American standout in Utah 2026'},
+  {id:'zywang',    name:'Chao "Zoey" Yi Wang',  team:'Las Vegas Night Owls', g:'F',nat:'USA',dupr:5.75,photo:'Zoey-150x150.png',                           women_d:80,men_d:0,mixed:78,singles:76,fact:'Zoey — Las Vegas Night Owls women\'s spark plug'},
+  {id:'mfrantova', name:'Martina Frantova',     team:'Florida Smash',        g:'F',nat:'CZE',dupr:5.60,photo:'florida_EMMRICH-150x150.png',                women_d:79,men_d:0,mixed:77,singles:75,fact:'Czech pro anchoring Florida Smash\'s women\'s side'},
+];
+
+const PLAYERS=(()=>{const s=new Set();return ALL.filter(p=>s.has(p.id)?false:(s.add(p.id),true));})();
+
+const EVENTS=[
+  {name:'Dallas',dates:'May 22–25',city:'Dallas, TX'},
+  {name:'Columbus',dates:'May 28–31',city:'Columbus, OH'},
+  {name:'St. Louis',dates:'June 4–7',city:'St. Louis, MO'},
+  {name:'Austin',dates:'June 11–14',city:'Austin, TX'},
+  {name:'St. Petersburg',dates:'June 17–21',city:'St. Petersburg, FL'},
+  {name:'New York',dates:'June 25–28',city:'New York, NY'},
+  {name:'Grand Rapids',dates:'July 8–12',city:'Grand Rapids, MI'},
+  {name:'San Diego',dates:'July 16–19',city:'San Diego, CA'},
+  {name:'Chicago',dates:'July 23–26',city:'Chicago, IL'},
+];
+
+const CPU=[
+  {id:'stl',name:'St. Louis Shock',abbr:'STL',color:'#e74c3c',str:96},
+  {id:'nj5s',name:'New Jersey 5s',abbr:'NJ',color:'#3498db',str:95},
+  {id:'col',name:'Columbus Sliders',abbr:'COL',color:'#27ae60',str:93},
+  {id:'la',name:'LA Mad Drops',abbr:'LA',color:'#9b59b6',str:90},
+  {id:'dal',name:'Dallas Flash',abbr:'DAL',color:'#f39c12',str:88},
+  {id:'orl',name:'Orlando Squeeze',abbr:'ORL',color:'#e67e22',str:82},
+  {id:'bkl',name:'Brooklyn',abbr:'BKL',color:'#1abc9c',str:80},
+  {id:'pbr',name:'Palm Beach Royals',abbr:'PBR',color:'#2ecc71',str:78},
+  {id:'atl',name:'Atlanta Bouncers',abbr:'ATL',color:'#c0392b',str:74},
+  {id:'chi',name:'Chicago Slice',abbr:'CHI',color:'#e74c3c',str:72},
+  {id:'phx',name:'Phoenix Flames',abbr:'PHX',color:'#e67e22',str:70},
+  {id:'utah',name:'Utah Black Diamonds',abbr:'UTH',color:'#2c3e50',str:68},
+  {id:'lv',name:'Las Vegas Night Owls',abbr:'LV',color:'#8e44ad',str:66},
+  {id:'mia',name:'Miami Pickleball Club',abbr:'MIA',color:'#1abc9c',str:64},
+  {id:'bay',name:'Bay Area Breakers',abbr:'BAY',color:'#3498db',str:62},
+  {id:'tex',name:'Texas Ranchers',abbr:'TEX',color:'#c0392b',str:62},
+  {id:'cal',name:'California Black Bears',abbr:'CAL',color:'#8e44ad',str:60},
+  {id:'car',name:'Carolina Hogs',abbr:'CAR',color:'#e74c3c',str:58},
+  {id:'fla',name:'Florida Smash',abbr:'FLA',color:'#3498db',str:52},
+];
+
+/* ─────────────────────────────────────────────
+   STATE
+───────────────────────────────────────────── */
+let G={
+  teamName:'My Team',
+  roster:[],        // player ids
+  eventIdx:0,
+  schedule:[],      // [{evIdx,oppId}]
+  standings:{},     // {id:{w,l,pts}}
+  pStats:{},        // {id:{gp,w,wdW,wdL,mdW,mdL,mxW,mxL,dbW,dbL}}
+  mHistory:[],      // [{evIdx,evName,opp,won,score,hadDb}]
+  log:[],
+  lineup:{wd:[],md:[],mx1:[],mx2:[]},
+  dbOrder:[],       // roster id order for dreambreaker
+  currentOpp:null,
+  done:false,
+};
+
+/* ─────────────────────────────────────────────
+   UTILS
+───────────────────────────────────────────── */
+const $=id=>document.getElementById(id);
+const getP=id=>PLAYERS.find(p=>p.id===id);
+const getCPU=id=>CPU.find(t=>t.id===id);
+const ini=n=>n.split(' ').map(x=>x[0]).slice(0,2).join('');
+const avBg=n=>['#1a2a40','#1a3020','#2a1020','#201a30','#2a2010'][n.charCodeAt(0)%5];
+const avFg=n=>['#7dd3fc','#6ee7b7','#fca5a5','#c4b5fd','#fcd34d'][n.charCodeAt(0)%5];
+const sig=x=>1/(1+Math.exp(-x));
+const rand=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
+
+function photoHTML(p,size=44){
+  if(!p){return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:${size*.3}px;flex-shrink:0">?</div>`;}
+  const nm=p.name||'?';
+  return `<img src="${BASE+(p.photo||PH)}" alt="${nm}" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;flex-shrink:0" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div style="display:none;width:${size}px;height:${size}px;border-radius:50%;background:${avBg(nm)};color:${avFg(nm)};align-items:center;justify-content:center;font-size:${Math.round(size*.28)}px;font-weight:700;flex-shrink:0">${ini(nm)}</div>`;
+}
+
+function toast(msg,d=2200){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),d);}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  const showBar=id!=='screen-title'&&id!=='screen-draft';
+  $('topbar').classList.toggle('show',showBar);
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const map={'screen-hub':'Hub','screen-standings':'Standings','screen-roster':'Roster','screen-log':'Log'};
+  if(map[id]) document.querySelectorAll('.nav-btn').forEach(b=>{if(b.textContent===map[id])b.classList.add('active');});
+  window.scrollTo(0,0);
+}
+
+function nav(page){
+  showScreen('screen-'+page);
+  if(page==='standings') renderStandings();
+  else if(page==='roster') renderRoster();
+  else if(page==='log') renderLog();
+  else if(page==='hub') renderHub();
+}
+
+function updateTopbar(){
+  const ev=EVENTS[Math.min(G.eventIdx,8)];
+  $('topbar-info').innerHTML=`Event ${G.eventIdx+1}/9<br><strong style="color:var(--text)">${ev.name}</strong>`;
+}
+
+/* ─────────────────────────────────────────────
+   DRAFT  —  pool-based: 2W + 2M per round, pick 1
+───────────────────────────────────────────── */
+let myIds=[];
+let draftPool=[];      // current round's 4 options
+let draftUsed=new Set(); // ids already drafted or shown
+
+function showDraft(){
+  myIds=[];
+  draftUsed=new Set();
+  showScreen('screen-draft');
+  dealNextPool();
+  renderRosterSlots();
+}
+
+function dealNextPool(){
+  const round=myIds.length+1;
+  $('draft-round-title').textContent=`Round ${round} of 6`;
+  $('draft-lead').textContent=`Pick 1 player — then a new pool of 2 women + 2 men appears.`;
+  $('draft-prog').style.width=(myIds.length/6*100)+'%';
+  $('slot-count').textContent=myIds.length;
+
+  // Separate available women and men
+  const avW=PLAYERS.filter(p=>p.g==='F'&&!draftUsed.has(p.id)).sort(()=>Math.random()-.5);
+  const avM=PLAYERS.filter(p=>p.g==='M'&&!draftUsed.has(p.id)).sort(()=>Math.random()-.5);
+
+  // Pick 2 of each for this pool
+  draftPool=[...avW.slice(0,2),...avM.slice(0,2)];
+  // Mark them as shown so they won't appear again if skipped
+  draftPool.forEach(p=>draftUsed.add(p.id));
+
+  renderDraftPool();
+}
+
+function renderDraftPool(){
+  // Women first, then men
+  const women=draftPool.filter(p=>p.g==='F');
+  const men=draftPool.filter(p=>p.g==='M');
+
+  const section=(label,players)=>`
+    <div style="font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin:12px 0 7px">${label}</div>
+    <div class="draft-grid">
+      ${players.map(p=>`
+        <div class="pc" onclick="pickPlayer('${p.id}')">
+          <div style="position:relative">${photoHTML(p,44)}</div>
+          <div style="flex:1;min-width:0">
+            <div class="pc-name">${p.name}</div>
+            <div class="pc-meta">${p.nat} · ${p.team}</div>
+            <div style="font-size:10px;color:var(--text2);margin-top:3px">${p.fact}</div>
+          </div>
+          <div class="pc-dupr">${p.dupr.toFixed(2)}</div>
+        </div>`).join('')}
+    </div>`;
+
+  $('draft-grid').innerHTML=section('Women',women)+section('Men',men);
+}
+
+function pickPlayer(id){
+  const p=getP(id);
+  if(!p||myIds.includes(id)) return;
+  myIds.push(id);
+  renderRosterSlots();
+
+  if(myIds.length>=6){
+    // Draft complete — brief delay then start
+    $('draft-grid').innerHTML=`<div style="text-align:center;padding:24px 0;grid-column:1/-1">
+      <div style="font-family:var(--fd);font-size:28px;font-weight:700;color:var(--gold);margin-bottom:8px">Roster complete!</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:20px">Your 6-player squad is ready for the 2026 season.</div>
+      <button class="btn-primary" onclick="confirmDraft()">Begin Season →</button>
+    </div>`;
+    $('draft-round-title').textContent='Draft Complete';
+    $('draft-prog').style.width='100%';
+    $('slot-count').textContent='6';
+    $('draft-pool-label').style.display='none';
+  } else {
+    dealNextPool();
+  }
+}
+
+function renderRosterSlots(){
+  $('roster-display').innerHTML=
+    myIds.map(id=>{const p=getP(id);return `<div class="r-slot filled" title="${p.name}">${photoHTML(p,58)}</div>`;}).join('')+
+    Array(6-myIds.length).fill(`<div class="r-slot"><span style="font-size:10px">Empty</span></div>`).join('');
+}
+
+function confirmDraft(){
+  G.roster=myIds;
+  initGame();
+  nav('hub');
+}
+
+/* ─────────────────────────────────────────────
+   GAME INIT
+───────────────────────────────────────────── */
+function initGame(){
+  G.standings={myteam:{w:0,l:0,pts:0}};
+  CPU.forEach(t=>{G.standings[t.id]={w:0,l:0,pts:0};});
+  G.pStats={};
+  G.roster.forEach(id=>{G.pStats[id]={gp:0,w:0,wdW:0,wdL:0,mdW:0,mdL:0,mxW:0,mxL:0,dbW:0,dbL:0};});
+  G.mHistory=[]; G.log=[]; G.eventIdx=0; G.done=false;
+  G.schedule=buildSched();
+  G.dbOrder=[...G.roster];
+  updateTopbar();
+}
+
+function buildSched(){
+  const sched=[];
+  const shuffled=[...CPU].sort(()=>Math.random()-.5);
+  for(let e=0;e<9;e++){
+    for(let m=0;m<4;m++){
+      sched.push({evIdx:e,oppId:shuffled[(e*4+m)%CPU.length].id});
+    }
+  }
+  return sched;
+}
+
+/* ─────────────────────────────────────────────
+   HUB
+───────────────────────────────────────────── */
+function renderHub(){
+  updateTopbar();
+  const ev=EVENTS[G.eventIdx];
+  $('hub-ev-label').textContent=`Event ${G.eventIdx+1} of 9`;
+  $('hub-ev-name').textContent=ev.name;
+  $('hub-ev-dates').textContent=ev.dates+' · '+ev.city;
+  const ms=G.standings['myteam'];
+  $('hub-record').textContent=`${ms.w}–${ms.l}`;
+  $('hub-pts').textContent=ms.pts+' pts';
+
+  const evMatches=G.schedule.filter(m=>m.evIdx===G.eventIdx);
+  const done=G.mHistory.filter(m=>m.evIdx===G.eventIdx).length;
+  const rem=evMatches.length-done;
+
+  if(rem>0){
+    const nxt=evMatches[done];
+    const opp=getCPU(nxt.oppId);
+    $('hub-next-txt').innerHTML=`Next: <strong style="color:var(--text)">${opp.name}</strong> &nbsp;·&nbsp; ${rem} match${rem>1?'es':''} left in ${ev.name}`;
+    $('hub-play-btn').style.display='';
+    $('hub-play-btn').textContent=`Play vs ${opp.name} →`;
+  } else {
+    if(G.eventIdx<8){
+      G.eventIdx++;
+      addLog(`📍 <strong>Moving to ${EVENTS[G.eventIdx].name}</strong>  —  Event ${G.eventIdx+1} of 9`,'event');
+      renderHub(); return;
+    } else {endSeason();return;}
+  }
+
+  // Mini roster
+  $('hub-mini-roster').innerHTML=G.roster.map(id=>{
+    const p=getP(id);const ps=G.pStats[id];
+    const wp=ps.gp>0?Math.round(ps.w/ps.gp*100)+'%':'—';
+    return `<div class="mini-row">${photoHTML(p,34)}<div style="flex:1"><div style="font-size:13px;font-weight:600">${p.name}</div><div style="font-size:11px;color:var(--text2)">${p.g==='F'?'♀':'♂'} · DUPR ${p.dupr}</div></div><div style="text-align:right"><div style="font-size:12px;font-weight:600;color:${parseInt(wp)>=50||wp==='—'?'var(--text2)':'var(--red)'}">${wp}</div><div style="font-size:10px;color:var(--text3)">win%</div></div></div>`;
+  }).join('');
+
+  if(G.log.length>0){
+    $('hub-narrative').style.display='';
+    $('hub-narrative').innerHTML=G.log[G.log.length-1].text;
+  }
+}
+
+/* ─────────────────────────────────────────────
+   MATCH SCREEN
+───────────────────────────────────────────── */
+function goToMatch(){
+  const evM=G.schedule.filter(m=>m.evIdx===G.eventIdx);
+  const done=G.mHistory.filter(m=>m.evIdx===G.eventIdx).length;
+  G.currentOpp=getCPU(evM[done].oppId);
+
+  // header
+  const opp=G.currentOpp;const ev=EVENTS[G.eventIdx];
+  $('m-my-logo').style.cssText='background:var(--gold);color:#0b0e13';$('m-my-logo').textContent='MY';$('m-my-name').textContent=G.teamName||'My Team';
+  $('m-opp-logo').style.cssText=`background:${opp.color};color:#fff`;$('m-opp-logo').textContent=opp.abbr;$('m-opp-name').textContent=opp.name;
+  $('m-score').textContent='0–0';$('m-ev-lbl').textContent=ev.name+' · '+ev.dates;
+  $('phase-lineup').style.display='';$('phase-sim').style.display='none';
+
+  buildLineupUI();
+  renderDbOrderUI();
+  showScreen('screen-match');
+}
+
+function buildLineupUI(){
+  const women=G.roster.map(getP).filter(p=>p&&p.g==='F');
+  const men=G.roster.map(getP).filter(p=>p&&p.g==='M');
+  const wOpts=`<option value="">— pick player —</option>`+women.map(p=>`<option value="${p.id}">${p.name} (${p.dupr})</option>`).join('');
+  const mOpts=`<option value="">— pick player —</option>`+men.map(p=>`<option value="${p.id}">${p.name} (${p.dupr})</option>`).join('');
+  $('lineup-builder').innerHTML=`
+    <div class="lu-slot"><div class="lu-label">🎾 Women's Doubles</div><div class="pair-row"><select class="pair-sel" id="wd1">${wOpts}</select><select class="pair-sel" id="wd2">${wOpts}</select></div></div>
+    <div class="lu-slot"><div class="lu-label">🎾 Men's Doubles</div><div class="pair-row"><select class="pair-sel" id="md1">${mOpts}</select><select class="pair-sel" id="md2">${mOpts}</select></div></div>
+    <div class="lu-slot"><div class="lu-label">⚡ Mixed Doubles #1</div><div class="pair-row"><select class="pair-sel" id="mx1f">${wOpts}</select><select class="pair-sel" id="mx1m">${mOpts}</select></div></div>
+    <div class="lu-slot"><div class="lu-label">⚡ Mixed Doubles #2</div><div class="pair-row"><select class="pair-sel" id="mx2f">${wOpts}</select><select class="pair-sel" id="mx2m">${mOpts}</select></div></div>
+  `;
+}
+
+let dbDragIdx=null;
+function renderDbOrderUI(){
+  // DreamBreaker uses 4 players: mx1 pair + mx2 pair
+  // Show roster order but note only mixed players will play DB
+  const allP=G.roster.map(getP).filter(Boolean);
+  $('db-order').innerHTML=allP.map((p,i)=>`
+    <div class="db-row" draggable="true" data-i="${i}" data-id="${p.id}"
+      ondragstart="dbDS(event)" ondragover="dbDO(event)" ondrop="dbDrop(event)">
+      <span class="db-num">${i+1}</span>
+      ${photoHTML(p,30)}
+      <span style="font-size:13px;font-weight:600">${p.name}</span>
+      <span style="font-size:10px;color:${p.g==='F'?'#f7a8d8':'#93c5fd'};margin-left:4px">${p.g==='F'?'♀':'♂'}</span>
+      <span style="font-size:10px;color:var(--text3);margin-left:auto">drag</span>
+    </div>`).join('');
+}
+function dbDS(e){dbDragIdx=+e.currentTarget.dataset.i;}
+function dbDO(e){e.preventDefault();}
+function dbDrop(e){
+  const to=+e.currentTarget.dataset.i;
+  if(dbDragIdx===null||dbDragIdx===to)return;
+  const a=[...G.dbOrder];const[m]=a.splice(dbDragIdx,1);a.splice(to,0,m);G.dbOrder=a;renderDbOrderUI();dbDragIdx=null;
+}
+
+/* ─────────────────────────────────────────────
+   SIMULATION
+───────────────────────────────────────────── */
+function startSim(){
+  const wd1=getP($('wd1').value),wd2=getP($('wd2').value);
+  const md1=getP($('md1').value),md2=getP($('md2').value);
+  const mx1f=getP($('mx1f').value),mx1m=getP($('mx1m').value);
+  const mx2f=getP($('mx2f').value),mx2m=getP($('mx2m').value);
+  if(!wd1||!wd2||!md1||!md2||!mx1f||!mx1m||!mx2f||!mx2m){toast('Fill in all 4 lineup slots!');return;}
+  if(wd1.id===wd2.id||md1.id===md2.id||mx1f.id===mx1m.id||mx2f.id===mx2m.id){toast('Same player can\'t fill both spots!');return;}
+  G.lineup={wd:[wd1,wd2],md:[md1,md2],mx1:[mx1f,mx1m],mx2:[mx2f,mx2m]};
+  $('phase-lineup').style.display='none';
+  $('phase-sim').style.display='';
+  $('match-result').style.display='none';
+  $('sim-narr').style.display='none';
+  $('game-rows').innerHTML='';
+  simMatch();
+}
+
+function simMatch(){
+  const opp=G.currentOpp;
+  const fmts=[
+    {id:'wd',label:"Women's Doubles",pair:G.lineup.wd,sk:'women_d'},
+    {id:'md',label:"Men's Doubles",pair:G.lineup.md,sk:'men_d'},
+    {id:'mx1',label:'Mixed Doubles #1',pair:G.lineup.mx1,sk:'mixed'},
+    {id:'mx2',label:'Mixed Doubles #2',pair:G.lineup.mx2,sk:'mixed'},
+  ];
+  const rows=$('game-rows');
+  const results=[];
+  fmts.forEach(f=>{
+    const el=document.createElement('div');el.className='g-row';el.id='gr-'+f.id;
+    el.innerHTML=`<div><div class="g-fmt">${f.label}</div><div class="g-players">${f.pair.map(p=>p.name.split(' ').slice(-1)[0]).join(' / ')}</div></div><div class="g-score" id="gs-${f.id}">–</div><div style="font-size:12px;color:var(--text2)">vs ${opp.abbr}</div><div id="gb-${f.id}"></div>`;
+    rows.appendChild(el);results.push({f,el});
+  });
+
+  let myW=0,opW=0,delay=0;
+  results.forEach(({f,el},i)=>{
+    delay+=1000;
+    setTimeout(()=>{
+      el.classList.add('playing');
+      setTimeout(()=>{
+        const mySkill=f.pair.reduce((s,p)=>s+(p[f.sk]||p.dupr*13),0)/2;
+        const oppSkill=50+opp.str*0.48;
+        const won=Math.random()<sig((mySkill-oppSkill)*0.07);
+        const sc=won?[11,rand(3,8)]:[rand(3,8),11];
+        el.classList.remove('playing');el.classList.add(won?'won':'lost');
+        $(`gs-${f.id}`).textContent=`${sc[0]}–${sc[1]}`;
+        $(`gb-${f.id}`).innerHTML=`<span class="${won?'badge-w':'badge-l'}">${won?'WIN':'LOSS'}</span>`;
+        if(won)myW++;else opW++;
+        $('m-score').textContent=`${myW}–${opW}`;
+        f.pair.forEach(p=>{if(!G.pStats[p.id])return;G.pStats[p.id].gp++;if(won)G.pStats[p.id].w++;const k=f.id;if(k==='wd'){if(won)G.pStats[p.id].wdW++;else G.pStats[p.id].wdL++;}else if(k==='md'){if(won)G.pStats[p.id].mdW++;else G.pStats[p.id].mdL++;}else{if(won)G.pStats[p.id].mxW++;else G.pStats[p.id].mxL++;}});
+        if(i===3){setTimeout(()=>{myW===2&&opW===2?runDB(myW,opW):finishMatch(myW,opW,false,myW>opW);},500);}
+      },850);
+    },delay);
+  });
+}
+
+function runDB(myW,opW){
+  // DreamBreaker: 4 players only — 1 woman and 1 man from each mixed pair
+  // Player picks 1F + 1M from their lineup for DB (default: mx1 pair)
+  const dbPlayers=[G.lineup.mx1[0],G.lineup.mx1[1],G.lineup.mx2[0],G.lineup.mx2[1]];
+  // Re-order by G.dbOrder preference
+  const ordered=G.dbOrder.map(id=>dbPlayers.find(p=>p.id===id)).filter(Boolean);
+  // Fill any missing slots (shouldn't happen but safety)
+  dbPlayers.forEach(p=>{if(!ordered.find(x=>x.id===p.id)) ordered.push(p);});
+  const fourPlayers=ordered.slice(0,4);
+
+  const el=document.createElement('div');el.className='db-box';
+  el.innerHTML=`
+    <div class="db-title">⚡ DreamBreaker!</div>
+    <div class="db-sub">Tied 2–2 · 4-player rotation to 21 points</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px">
+      ${fourPlayers.map((p,i)=>`<div style="display:flex;align-items:center;gap:6px;background:var(--bg2);border-radius:6px;padding:5px 8px;font-size:12px">
+        <span style="font-family:var(--fd);font-size:14px;color:var(--text3);font-weight:700">${i+1}</span>
+        ${photoHTML(p,24)}
+        <span style="font-weight:600">${p.name.split(' ').pop()}</span>
+        <span style="font-size:10px;color:${p.g==='F'?'#f7a8d8':'#93c5fd'}">${p.g==='F'?'♀':'♂'}</span>
+      </div>`).join('')}
+    </div>
+    <div id="db-result" style="font-size:14px;font-weight:600;color:var(--amber)">Simulating…</div>`;
+  $('game-rows').appendChild(el);
+
+  setTimeout(()=>{
+    const myDb=fourPlayers.reduce((s,p)=>s+(p.singles||75),0)/fourPlayers.length;
+    const oppDb=50+G.currentOpp.str*0.46;
+    const won=Math.random()<sig((myDb-oppDb)*0.06);
+    const sc=won?[21,rand(12,19)]:[rand(12,19),21];
+    $('db-result').textContent=`${won?'🏆 Win!':'💥 Loss'} — ${sc[0]}–${sc[1]}`;
+    $('db-result').style.color=won?'var(--green)':'var(--red)';
+    fourPlayers.forEach(p=>{if(G.pStats[p.id]){if(won)G.pStats[p.id].dbW++;else G.pStats[p.id].dbL++;}});
+    if(won)myW++;else opW++;
+    $('m-score').textContent=`${myW}–${opW}`;
+    setTimeout(()=>finishMatch(myW,opW,true,myW>opW),700);
+  },1600);
+}
+
+function finishMatch(myW,opW,hadDb,won){
+  const myPts=won?3:(hadDb?1:0);const oppPts=won?0:(hadDb?2:3);
+  G.standings['myteam'].w+=won?1:0;G.standings['myteam'].l+=won?0:1;G.standings['myteam'].pts+=myPts;
+  G.standings[G.currentOpp.id].w+=won?0:1;G.standings[G.currentOpp.id].l+=won?1:0;G.standings[G.currentOpp.id].pts+=oppPts;
+  simOtherMatches();
+  G.mHistory.push({evIdx:G.eventIdx,evName:EVENTS[G.eventIdx].name,opp:G.currentOpp.name,won,score:`${myW}–${opW}`,hadDb});
+
+  const narrWin=[`<strong>Victory!</strong> Your lineup choices paid off against <strong>${G.currentOpp.name}</strong>. The ${G.lineup.wd.map(p=>p.name.split(' ').pop()).join('/')} pairing was outstanding.`,`<strong>Well done!</strong> A ${myW}–${opW} result against <strong>${G.currentOpp.name}</strong>${hadDb?' in a DreamBreaker thriller':''} — great tactical choices.`];
+  const narrLoss=[`<strong>Tough day.</strong> <strong>${G.currentOpp.name}</strong> were stronger today — final score ${myW}–${opW}${hadDb?' — so close in the DreamBreaker':''}. Adjust the lineup next time.`,`<strong>Defeat to ${G.currentOpp.name}.</strong> ${hadDb?'You fought to a DreamBreaker but couldn\'t close it out.':'The gap in DUPR showed today.'} Regroup and come back stronger.`];
+  const narr=(won?narrWin:narrLoss)[rand(0,(won?narrWin:narrLoss).length-1)];
+  $('sim-narr').style.display='';$('sim-narr').innerHTML=narr;
+  $('match-result').style.display='';
+  $('mr-title').textContent=won?'🏆 WIN':'💥 DEFEAT';$('mr-title').style.color=won?'var(--green)':'var(--red)';
+  $('mr-sub').textContent=`${G.currentOpp.name} · ${myW}–${opW}${hadDb?' (DreamBreaker)':''}`;
+  addLog(`${won?'✅':'❌'} <strong>${EVENTS[G.eventIdx].name}:</strong> ${won?'Win':'Loss'} vs ${G.currentOpp.name} ${myW}–${opW}${hadDb?' (DreamBreaker)':''}`,won?'win':'loss');
+  saveGame();
+}
+
+function simOtherMatches(){
+  for(let i=0;i<CPU.length;i++)for(let j=i+1;j<CPU.length;j++){
+    if(Math.random()<0.22){const a=CPU[i],b=CPU[j];const aw=Math.random()<sig((a.str-b.str)*0.04);G.standings[a.id].w+=aw?1:0;G.standings[a.id].l+=aw?0:1;G.standings[b.id].w+=aw?0:1;G.standings[b.id].l+=aw?1:0;G.standings[a.id].pts+=aw?3:0;G.standings[b.id].pts+=aw?0:3;}
+  }
+}
+
+function afterMatch(){nav('hub');}
+
+/* ─────────────────────────────────────────────
+   STANDINGS
+───────────────────────────────────────────── */
+function renderStandings(){
+  const all=[{id:'myteam',name:G.teamName||'My Team',abbr:'MY',color:'var(--gold)'},...CPU];
+  const sorted=all.map(t=>({...t,...G.standings[t.id]})).sort((a,b)=>b.pts-a.pts||(b.w-a.w));
+  $('std-tbl').innerHTML=`<thead><tr><th></th><th>Team</th><th>W</th><th>L</th><th>Pts</th></tr></thead><tbody>`+
+    sorted.map((t,i)=>`<tr class="${t.id==='myteam'?'me':''}"><td><span class="rk ${i<3?'top':''}">${i+1}</span></td><td><div class="t-dot-cell"><div class="tdot" style="background:${t.color}"></div>${t.name}</div></td><td style="color:var(--green);font-weight:600">${t.w}</td><td style="color:var(--text2)">${t.l}</td><td style="font-weight:600">${t.pts}</td></tr>`).join('')+'</tbody>';
+}
+
+/* ─────────────────────────────────────────────
+   ROSTER
+───────────────────────────────────────────── */
+function renderRoster(){
+  if($('roster-title')) $('roster-title').textContent=G.teamName||'My Team';
+  const ms=G.standings['myteam'];const tot=G.mHistory.length;const wins=G.mHistory.filter(m=>m.won).length;
+  $('team-stats').innerHTML=`<div class="sbox"><span class="sv" style="color:var(--green)">${wins}</span><span class="sl">Wins</span></div><div class="sbox"><span class="sv" style="color:var(--red)">${tot-wins}</span><span class="sl">Losses</span></div><div class="sbox"><span class="sv" style="color:var(--gold)">${ms.pts}</span><span class="sl">Points</span></div>`;
+  $('ps-list').innerHTML=G.roster.map(id=>{const p=getP(id);const ps=G.pStats[id]||{gp:0,w:0,wdW:0,wdL:0,mdW:0,mdL:0,dbW:0,dbL:0};const wp=ps.gp>0?Math.round(ps.w/ps.gp*100)+'%':'—';const dbt=ps.dbW+ps.dbL;return `<div class="ps-row">${photoHTML(p,32)}<div style="font-size:12px;color:${parseInt(wp)>=50?'var(--green)':'var(--text2)'};font-weight:600">${wp}</div><div style="font-size:11px">${ps.wdW}W ${ps.wdL}L</div><div style="font-size:11px">${ps.mdW}W ${ps.mdL}L</div><div style="font-size:11px">${dbt>0?ps.dbW+'W '+ps.dbL+'L':'—'}</div></div>`;}).join('');
+  $('mh-list').innerHTML=G.mHistory.length===0?`<div style="color:var(--text3);font-size:13px;padding:12px 0">No matches played yet.</div>`:[...G.mHistory].reverse().map(m=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--border)"><div style="width:8px;height:8px;border-radius:50%;background:${m.won?'var(--green)':'var(--red)'};flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:600">${m.won?'Win':'Loss'} vs ${m.opp}</div><div style="font-size:11px;color:var(--text3)">${m.evName}${m.hadDb?' · DreamBreaker':''}</div></div><div style="font-family:var(--fd);font-size:15px;font-weight:700;color:${m.won?'var(--green)':'var(--red)'}">${m.score}</div></div>`).join('');
+}
+function rtab(tab,btn){document.querySelectorAll('.tabs .tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');$('rt-players').style.display=tab==='players'?'':'none';$('rt-history').style.display=tab==='history'?'':'none';}
+
+/* ─────────────────────────────────────────────
+   LOG
+───────────────────────────────────────────── */
+function addLog(text,type='info'){G.log.push({text,type,time:new Date().toLocaleTimeString()});}
+function renderLog(){
+  const iconM={win:'🏆',loss:'💥',event:'📍',info:'📌'};
+  const bgM={win:'var(--green-bg)',loss:'var(--red-bg)',event:'var(--blue-bg)',info:'rgba(243,156,18,.1)'};
+  $('log-list').innerHTML=G.log.length===0?`<div style="color:var(--text3);font-size:13px;padding:12px 0">No events yet — start playing!</div>`:[...G.log].reverse().map(l=>`<div class="log-item"><div class="log-icon" style="background:${bgM[l.type]||'var(--bg3)'}">${iconM[l.type]||'📌'}</div><div><div class="log-text">${l.text}</div><div class="log-time">${l.time}</div></div></div>`).join('');
+}
+
+/* ─────────────────────────────────────────────
+   END SEASON
+───────────────────────────────────────────── */
+function endSeason(){
+  G.done=true;saveGame();
+  const allIds=['myteam',...CPU.map(t=>t.id)];
+  const sorted=allIds.map(id=>({id,...G.standings[id]})).sort((a,b)=>b.pts-a.pts);
+  const rank=sorted.findIndex(t=>t.id==='myteam')+1;
+  const playoffs=rank<=12;
+  const ms=G.standings['myteam'];
+  $('end-trophy').textContent=rank===1?'🥇':rank<=3?'🥈':playoffs?'🏆':'😤';
+  $('end-title').textContent=rank===1?'CHAMPIONS!':playoffs?'PLAYOFFS!':'SEASON OVER';
+  $('end-sub').textContent=rank===1?'You won the 2026 MLP Season! Incredible achievement.':playoffs?`Finished ${rank}${rank===2?'nd':rank===3?'rd':'th'} — you made the playoffs!`:`Finished ${rank}th — just missed the playoffs. Try again.`;
+  $('end-card').innerHTML=`<div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;font-weight:600;margin-bottom:10px">Season summary</div><div class="stat-g"><div class="sbox"><span class="sv" style="color:var(--green)">${ms.w}</span><span class="sl">Wins</span></div><div class="sbox"><span class="sv" style="color:var(--red)">${ms.l}</span><span class="sl">Losses</span></div><div class="sbox"><span class="sv" style="color:var(--gold)">${ms.pts}</span><span class="sl">Points</span></div></div><div style="font-size:13px;color:var(--text2);margin-top:6px">Final ranking: <strong style="color:var(--text)">${rank}th of 20 teams</strong></div>`;
+  showScreen('screen-end');
+  $('topbar').classList.remove('show');
+  buildSharePreview();
+}
+
+function resetGame(){
+  localStorage.removeItem('mlpsm');
+  G={teamName:'My Team',roster:[],eventIdx:0,schedule:[],standings:{},pStats:{},mHistory:[],log:[],lineup:{wd:[],md:[],mx1:[],mx2:[]},dbOrder:[],currentOpp:null,done:false};
+  myIds=[];
+  if($('team-name-input')) $('team-name-input').value='';
+  showScreen('screen-title');
+}
+
+/* ─────────────────────────────────────────────
+   SAVE / LOAD
+───────────────────────────────────────────── */
+function startWithName(){
+  const nm=$('team-name-input').value.trim();
+  G.teamName=nm||'My Team';
+  $('team-name-display').textContent=G.teamName;
+  showDraft();
+}
+
+function copyShareText(){
+  const ms=G.standings['myteam'];
+  const allIds=['myteam',...CPU.map(t=>t.id)];
+  const rank=allIds.map(id=>({id,...G.standings[id]})).sort((a,b)=>b.pts-a.pts).findIndex(t=>t.id==='myteam')+1;
+  const players=G.roster.map(id=>getP(id)?.name).join(', ');
+  const text=`🏓 MLP Season Manager 2026\n👕 ${G.teamName}\n🏆 Rank: ${rank}/20 · ${ms.w}W ${ms.l}L · ${ms.pts} pts\n👥 Squad: ${players}`;
+  navigator.clipboard.writeText(text).then(()=>toast('Result copied!')).catch(()=>toast('Copy failed'));
+}
+
+function buildSharePreview(){
+  const ms=G.standings['myteam'];
+  const allIds=['myteam',...CPU.map(t=>t.id)];
+  const rank=allIds.map(id=>({id,...G.standings[id]})).sort((a,b)=>b.pts-a.pts).findIndex(t=>t.id==='myteam')+1;
+  const playoffs=rank<=12;
+  $('share-card-preview').innerHTML=`
+    <div style="font-family:var(--fd);font-size:16px;font-weight:800;color:var(--gold);margin-bottom:8px">
+      ${G.teamName} — 2026 MLP Season
+    </div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:10px">
+      Rank <strong style="color:var(--text)">${rank}/20</strong> &nbsp;·&nbsp;
+      <strong style="color:var(--green)">${ms.w}W</strong> <strong style="color:var(--red)">${ms.l}L</strong> &nbsp;·&nbsp;
+      <strong style="color:var(--gold)">${ms.pts} pts</strong> &nbsp;·&nbsp;
+      ${playoffs?'<span style="color:var(--green)">✅ Playoffs</span>':'<span style="color:var(--red)">❌ Missed playoffs</span>'}
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      ${G.roster.map(id=>{const p=getP(id);return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:72px">
+        ${photoHTML(p,52)}
+        <div style="font-size:10px;text-align:center;line-height:1.2;color:var(--text2)">${p.name.split(' ').slice(-1)[0]}</div>
+        <div style="font-size:9px;color:${p.g==='F'?'#f7a8d8':'#93c5fd'}">${p.g==='F'?'♀':'♂'} ${p.dupr}</div>
+      </div>`;}).join('')}
+    </div>`;
+}
+
+function downloadShareCard(){
+  const canvas=$('share-canvas');
+  const W=600,H=320;
+  canvas.width=W; canvas.height=H;
+  const ctx=canvas.getContext('2d');
+
+  // Background
+  ctx.fillStyle='#0b0e13';
+  ctx.fillRect(0,0,W,H);
+
+  // Gold top bar
+  ctx.fillStyle='#f5c842';
+  ctx.fillRect(0,0,W,4);
+
+  // Court accent
+  ctx.strokeStyle='rgba(13,122,72,0.4)';
+  ctx.lineWidth=1;
+  ctx.strokeRect(12,12,W-24,H-24);
+
+  // Title
+  ctx.fillStyle='#f5c842';
+  ctx.font='bold 22px "Barlow Condensed", sans-serif';
+  ctx.fillText(G.teamName+' — 2026 MLP Season', 24, 46);
+
+  // Stats
+  const ms=G.standings['myteam'];
+  const allIds=['myteam',...CPU.map(t=>t.id)];
+  const rank=allIds.map(id=>({id,...G.standings[id]})).sort((a,b)=>b.pts-a.pts).findIndex(t=>t.id==='myteam')+1;
+  ctx.fillStyle='#8a94a8';
+  ctx.font='14px Inter, sans-serif';
+  ctx.fillText(`Rank ${rank}/20  ·  ${ms.w}W ${ms.l}L  ·  ${ms.pts} pts  ·  ${rank<=12?'✅ Playoffs':'❌ Missed playoffs'}`, 24, 72);
+
+  // Divider
+  ctx.strokeStyle='rgba(255,255,255,0.07)';
+  ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(24,85); ctx.lineTo(W-24,85); ctx.stroke();
+
+  // Draw player circles with initials (no CORS issue)
+  const players=G.roster.map(id=>getP(id)).filter(Boolean);
+  const cols=Math.min(6,players.length);
+  const startX=24, y=110, sz=64, gap=12;
+  const totalW=cols*(sz+gap)-gap;
+  const ox=(W-totalW)/2;
+
+  const bgColors=['#1a2a40','#1a3020','#2a1020','#201a30','#2a2010','#2a1a30'];
+  const fgColors=['#7dd3fc','#6ee7b7','#fca5a5','#c4b5fd','#fcd34d','#fdba74'];
+
+  players.forEach((p,i)=>{
+    const x=ox+i*(sz+gap);
+    // Circle background
+    ctx.fillStyle=bgColors[i%bgColors.length];
+    ctx.beginPath(); ctx.arc(x+sz/2,y+sz/2,sz/2,0,Math.PI*2); ctx.fill();
+
+    // Try loading the actual photo
+    const img=new Image();
+    img.crossOrigin='anonymous';
+    img.onload=()=>{
+      ctx.save();
+      ctx.beginPath(); ctx.arc(x+sz/2,y+sz/2,sz/2,0,Math.PI*2); ctx.clip();
+      ctx.drawImage(img,x,y,sz,sz);
+      ctx.restore();
+      // After all images attempt, trigger download
+    };
+    img.onerror=()=>{
+      // Fallback: initials
+      ctx.fillStyle=fgColors[i%fgColors.length];
+      ctx.font=`bold ${sz*0.3}px Inter, sans-serif`;
+      ctx.textAlign='center';
+      ctx.textBaseline='middle';
+      ctx.fillText(ini(p.name), x+sz/2, y+sz/2);
+      ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+    };
+    img.src='https://majorleaguepickleball.co/wp-content/uploads/'+(p.photo||PH);
+
+    // Name below
+    ctx.fillStyle='#8a94a8';
+    ctx.font='11px Inter, sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText(p.name.split(' ').pop(), x+sz/2, y+sz+14);
+    ctx.fillStyle=p.g==='F'?'#f7a8d8':'#93c5fd';
+    ctx.font='10px Inter, sans-serif';
+    ctx.fillText(p.dupr.toFixed(2), x+sz/2, y+sz+26);
+    ctx.textAlign='left';
+  });
+
+  // Watermark
+  ctx.fillStyle='rgba(255,255,255,0.15)';
+  ctx.font='11px Inter, sans-serif';
+  ctx.fillText('MLP Season Manager 2026', 24, H-16);
+
+  // Give images a moment then download
+  setTimeout(()=>{
+    const link=document.createElement('a');
+    link.download=`${G.teamName.replace(/\s+/g,'-')}-MLP2026.png`;
+    link.href=canvas.toDataURL('image/png');
+    link.click();
+    toast('Image saved!');
+  },1200);
+}
+function saveGame(){try{localStorage.setItem('mlpsm',JSON.stringify(G));}catch(e){}}
+function loadGame(){
+  try{
+    const s=localStorage.getItem('mlpsm');
+    if(s){
+      G=JSON.parse(s);
+      if(!G.teamName) G.teamName='My Team';
+      updateTopbar();
+      nav('hub');
+    }
+  }catch(e){}
+}
+
+/* ─────────────────────────────────────────────
+   INIT
+───────────────────────────────────────────── */
+if(localStorage.getItem('mlpsm')){$('continue-wrap').style.display='';}
+</script>
+</body>
+</html>
